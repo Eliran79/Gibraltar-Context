@@ -1,0 +1,21 @@
+#!/bin/bash
+#
+# Gibraltar-Context SessionStart Hook - Prompt for /context baseline
+#
+# This hook runs when a new Claude Code session starts.
+# It prompts the user to run /context to establish an accurate baseline
+# for token usage calculations.
+#
+
+# Read stdin (hook input) and ignore it
+cat > /dev/null
+
+# Output instruction to run /context - this goes to the LLM
+cat << 'EOF'
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "📊 **Gibraltar-Context is active for token monitoring.**\n\nIMPORTANT: Please ask the user to run `/context` now to establish an accurate baseline for token usage tracking.\n\nExplain to the user:\n- Running `/context` provides exact token counts that Gibraltar-Context uses for monitoring\n- This eliminates estimation errors and provides 100% accuracy\n- If they skip this, Gibraltar-Context will use heuristic estimates instead (~98% accurate)\n\nPlease relay this message to the user and ask them to run `/context`."
+  }
+}
+EOF

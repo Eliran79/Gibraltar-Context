@@ -1,0 +1,7 @@
+/target
+
+# Gibraltar-Task
+.gibraltar-task/state/
+
+# TaskGuard
+.taskguard/state/

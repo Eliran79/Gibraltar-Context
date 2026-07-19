@@ -1,0 +1,12 @@
+# Gibraltar-Context Configuration
+# Location: .claude/gibraltar-context.toml (project-specific)
+# Or: ~/.claude/gibraltar-context.toml (global)
+
+# Total context window limit (default: 200000)
+context_limit = 200000
+
+# Critical threshold - blocks execution (default: 0.75 = 75%)
+critical_threshold = 0.75
+
+# Warning threshold - shows warning message (default: 0.60 = 60%)
+warning_threshold = 0.60

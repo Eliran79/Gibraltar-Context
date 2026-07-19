@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/data/git/Gibraltar/Gibraltar-Context/hooks/sessionstart-context"
+          },
+          {
+            "type": "command",
+            "command": "/data/git/Gibraltar/Gibraltar-Context/hooks/sessionstart-continuation"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/gibraltar-context-debug"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Gibraltar-Context SessionStart Hook - Auto-load Continuation Context
+# Automatically loads CONTINUE_SESSION.md content when present
+
+# Read stdin (required)
+cat > /dev/null
+
+# Get project directory
+PROJECT_DIR="${CLAUDE_PROJECT_DIR:-.}"
+CONTINUATION_FILE="$PROJECT_DIR/CONTINUE_SESSION.md"
+
+# Check if continuation file exists
+if [ -f "$CONTINUATION_FILE" ]; then
+    # Read and properly escape content for JSON
+    CONTENT=$(cat "$CONTINUATION_FILE" | jq -Rs .)
+
+    # Output hook response with continuation context
+    jq -n --argjson content "$CONTENT" '{
+      hookSpecificOutput: {
+        hookEventName: "SessionStart",
+        additionalContext: ("🔄 **Auto-loaded continuation context from previous session**\n\n" + $content + "\n\n---\n*Loaded by Gibraltar-Context SessionStart hook*")
+      }
+    }'
+fi

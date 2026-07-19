@@ -1,0 +1,30 @@
+#!/bin/bash
+#
+# Gibraltar-Context SessionStart Hook - Load continuation context
+#
+# This hook runs when a new Claude Code session starts.
+# It checks for a CONTINUE_SESSION.md file and loads it automatically.
+#
+
+CONTINUE_FILE="/data/git/Gibraltar/Gibraltar-Context/CONTINUE_SESSION.md"
+
+# Check if continuation file exists
+if [ -f "$CONTINUE_FILE" ]; then
+    # Read the file content
+    CONTENT=$(cat "$CONTINUE_FILE")
+
+    # Escape the content for JSON (replace newlines, quotes, etc.)
+    ESCAPED_CONTENT=$(echo "$CONTENT" | jq -Rs .)
+
+    # Output JSON with the continuation context
+    cat << EOF
+{
+  "hookSpecificOutput": {
+    "additionalContext": $ESCAPED_CONTENT
+  }
+}
+EOF
+else
+    # No continuation file - output empty response
+    echo '{"hookSpecificOutput": {}}'
+fi

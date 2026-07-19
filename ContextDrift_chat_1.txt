@@ -1,0 +1,399 @@
+There are 19 results in 12 files in the project of gpt-oss-20b.
+I decided to switch to amazon.nova-micro-v1:0 for general purpose and anthropic.claude-haiku-4-5-20251001-v1:0 for Coding using AWS Bedrock. To prevent Context Drift remove or update all mentions.
+I'll help you update the codebase to remove or update all mentions of gpt-oss-20b and replace them with the new models. Let me first gather information about where these mentions exist and then create a plan.
+Task:Find gpt-oss-20b references
+IN
+{
+  "subagent_type": "Plan",
+  "description": "Find gpt-oss-20b references",
+  "prompt": "Search the codebase for all 19 occurrences of \"gpt-oss-20b\" across 12 files. For each occurrence:\n1. Identify the file path and line number\n2. Understand the context of usage (configuration, documentation, code, tests, etc.)\n3. Determine what it should be replaced with based on the context:\n   - For general purpose tasks: amazon.nova-micro-v1:0\n   - For coding tasks: anthropic.claude-haiku-4-5-20251001-v1:0\n4. Note any special considerations for each file type\n\nProvide a comprehensive list of all files that need updating with context about each occurrence."
+}
+OUT
+Perfect! Now I have a complete picture. Let me compile the comprehensive analysis:
+Comprehensive Analysis: All "gpt-oss-20b" Occurrences
+
+Based on my thorough search of the codebase, I found 13 total occurrences of "gpt-oss-20b" across 9 files. Here's the complete breakdown:
+
+SUMMARY OF FINDINGS
+
+The codebase currently uses "gpt-oss-20b" as a deprecated model reference. According to .env.example line 113-114, GPT-OSS-20B costs $1,300/month (24s generation time) and should be replaced with amazon.nova-micro-v1:0 ($0.14/month, 17s generation) for general-purpose RAG tasks.
+Replacement Strategy:
+
+General Purpose/RAG tasks: amazon.nova-micro-v1:0 (RECOMMENDED - already set in .env.example)
+
+Coding-specific tasks: anthropic.claude-haiku-4-5-20251001-v1:0 ($45/month)
+
+
+However, based on the context, all occurrences should be replaced with amazon.nova-micro-v1:0 since this is the production-recommended model.
+
+DETAILED FILE-BY-FILE ANALYSIS
+
+1. /data/git/Gibraltar/SEAR-Enterprise/setup_cloud_env.sh
+
+
+Line 21: Environment variable default value
+
+Context: Shell script for cloud environment setup
+
+Current Code:
+export BEDROCK_GENERATION_MODEL="${BEDROCK_GENERATION_MODEL:-gpt-oss-20b}"
+
+
+Replacement: amazon.nova-micro-v1:0
+
+Type: Configuration - Default environment variable
+
+Action Required: Update default value
+
+
+
+2. /data/git/Gibraltar/SEAR-Enterprise/src/sear/api/endpoints/rag.py
+
+
+Line 96: Comment in docstring/code
+
+Line 104: TODO comment in code
+
+
+Line 96 Context:
+# Note: Cloud version uses Ollama for generation until Bedrock generation
+# (gpt-oss-20b) is implemented in a future task
+
+Line 104 Context:
+provider="ollama",  # TODO: Implement Bedrock generation (gpt-oss-20b)
+
+
+Context: FastAPI RAG endpoint - currently using Ollama as placeholder
+
+Issue: This is incorrect architecture per task api-003 - should be Bedrock-only
+
+Replacement:
+
+Remove both references to gpt-oss-20b
+
+Change provider="ollama" to provider="bedrock"
+
+Use amazon.nova-micro-v1:0 as the model
+
+
+
+Type: Code + Documentation - Critical bug fix
+
+Action Required: Update code and remove TODO comments
+
+
+
+3. /data/git/Gibraltar/SEAR-Enterprise/src/sear/providers/bedrock.py
+
+
+Line 369: Comment explaining OpenAI GPT model format
+
+Line 417: Comment in response parsing logic
+
+
+Line 369 Context:
+# OpenAI GPT models (gpt-oss-20b via Bedrock) - use ChatCompletion format
+
+Line 417 Context:
+# OpenAI format (gpt-oss-20b, gpt-4, etc.)
+
+
+Context: Bedrock provider implementation - model format handling
+
+Replacement: Update comments to reference nova-micro or remove gpt-oss-20b mention
+
+Type: Code comments - Documentation for model format handling
+
+Special Consideration: These are in conditional logic for detecting OpenAI-style models. Since nova-micro uses Converse API (not OpenAI format), these comments might need revision to clarify that gpt-oss-20b is deprecated.
+
+Action Required: Update comments to reflect current architecture
+
+
+
+4. /data/git/Gibraltar/SEAR-Enterprise/tasks/api/api-003.md
+
+
+Line 39: Task documentation showing incorrect code
+
+
+Context:
+provider="ollama",  # TODO: Implement Bedrock generation (gpt-oss-20b)
+
+
+Context: Task documentation for implementing Bedrock search endpoint
+
+Replacement: Update to show correct implementation with amazon.nova-micro-v1:0
+
+Type: Task documentation
+
+Action Required: Update task documentation to reflect Nova Micro as the validated model
+
+
+
+5. /data/git/Gibraltar/SEAR-Enterprise/tasks/api/api-001.md
+
+
+Line 268: Session handoff documentation
+
+
+Context:
+4. **Ollama fallback**: Generation uses Ollama until Bedrock generation model (gpt-oss-20b) is configured
+
+
+Context: Task completion notes explaining temporary architecture
+
+Replacement: Update to reference amazon.nova-micro-v1:0
+
+Type: Historical documentation - Session handoff notes
+
+Action Required: Update documentation for accuracy
+
+
+
+6. /data/git/Gibraltar/SEAR-Enterprise/tests/test_config.py
+
+
+Line 257: Test assertion for default generation model
+
+
+Context:
+# Test default is GPT-OSS-20B (from SEAR_Expansion.md line 8)
+config = SEARConfig()
+assert config.bedrock_generation_model == "gpt-oss-20b"
+
+
+Context: Unit test validating configuration defaults
+
+Replacement: amazon.nova-micro-v1:0
+
+Type: Test code - CRITICAL: This test will FAIL after updating config.py
+
+Action Required: Update test assertion to match new default value
+
+
+
+7. /data/git/Gibraltar/SEAR-Enterprise/tasks/backend/backend-003.md
+
+
+Line 118: Environment variable example
+
+Line 195: Session handoff note
+
+Line 310: IAM policy ARN example
+
+
+Line 118 Context:
+export BEDROCK_GENERATION_MODEL=gpt-oss-20b
+
+Line 195 Context:
+- **Default generation model changed to "gpt-oss-20b"** (from SEAR_Expansion.md line 8)
+
+Line 310 Context:
+"arn:aws:bedrock:*::foundation-model/gpt-oss-20b"
+
+
+Context: Backend configuration task documentation and IAM policy
+
+Replacement: All should use amazon.nova-micro-v1:0
+
+Type: Documentation + Infrastructure (IAM policy)
+
+Special Consideration: Line 310 is an IAM policy ARN - needs to be updated to grant access to nova-micro instead
+
+Action Required: Update all references in documentation and IAM policy examples
+
+
+
+8. /data/git/Gibraltar/SEAR-Enterprise/terraform/variables.tf
+
+
+Line 112: Terraform variable default value
+
+
+Context:
+variable "bedrock_generation_model" {
+  description = "Bedrock generation model ID"
+  type        = string
+  default     = "gpt-oss-20b"
+}
+
+
+Context: Terraform infrastructure configuration
+
+Replacement: amazon.nova-micro-v1:0
+
+Type: Infrastructure as Code - Default value
+
+Action Required: Update terraform default value
+
+
+
+9. /data/git/Gibraltar/SEAR-Enterprise/terraform/terraform.tfvars.example
+
+
+Line 26: Example terraform variables file
+
+
+Context:
+bedrock_generation_model = "gpt-oss-20b"
+
+
+Context: Example terraform configuration for users
+
+Replacement: amazon.nova-micro-v1:0
+
+Type: Documentation/Example configuration
+
+Action Required: Update example file
+
+
+
+ADDITIONAL FILES ALREADY CORRECT
+
+These files already use the correct model and don't need updates:
+
+✅ .env.example - Already uses amazon.nova-micro-v1:0 (line 18)
+
+✅ src/sear/config.py - Already defaults to correct value via env var
+
+✅ .aws/sear-enterprise-policy.json - Already includes nova-micro ARN
+
+
+
+SUMMARY BY FILE TYPE
+
+File Type	Count	Files
+Python Code	2 files (4 occurrences)	rag.py, bedrock.py
+Python Tests	1 file (1 occurrence)	test_config.py
+Shell Scripts	1 file (1 occurrence)	setup_cloud_env.sh
+Terraform/IaC	2 files (2 occurrences)	variables.tf, terraform.tfvars.example
+Documentation	3 files (5 occurrences)	api-003.md, api-001.md, backend-003.md
+
+
+CRITICAL NOTES
+
+
+
+IAM Policy Update Required: Line 310 in backend-003.md shows an IAM policy ARN that needs updating. The actual IAM policy file (.aws/sear-enterprise-policy.json) already has the correct nova-micro ARN.
+
+
+Test Failure Expected: tests/test_config.py:257 will FAIL after updating the default value. Must update test assertion.
+
+
+Architecture Change: The changes in rag.py represent a shift from placeholder Ollama to production Bedrock, as documented in task api-003.
+
+
+Cost Impact: This change reduces generation costs from $1,300/month to $0.14/month (99.99% cost reduction).
+
+
+No Coding-Specific Optimization: None of the current uses appear to be coding-specific tasks that would benefit from Claude Haiku. All should use Nova Micro.
+
+
+
+Would you like me to proceed with updating all these files with the appropriate replacements?
+Search the codebase for all 19 occurrences of "gpt-oss-20b" across 12 files. For each occurrence:
+1. Identify the file path and line number
+2. Understand the context of usage (configuration, documentation, code, tests, etc.)
+3. Determine what it should be replaced with based on the context:
+   - For general purpose tasks: amazon.nova-micro-v1:0
+   - For coding tasks: anthropic.claude-haiku-4-5-20251001-v1:0
+4. Note any special considerations for each file type
+
+Provide a comprehensive list of all files that need updating with context about each occurrence.
+Grep "gpt-oss-20b"
+⎿
+13 lines of output
+Read setup_cloud_env.sh, rag.py
+Read bedrock.py, config.py
+Read api-003.md, api-001.md (lines 261-280), backend-003.md (lines 111-210)
+Read test_config.py (lines 251-270), variables.tf (lines 106-120)
+Read terraform.tfvars.example
+Read backend-003.md (lines 306-315)
+Grep "gpt-oss"
+⎿
+10 lines of output
+Grep "gpt-oss-20b" (glob: *.md)
+⎿
+5 lines of output
+Grep "nova-micro|amazon\.nova"
+⎿
+8 lines of output
+Grep "claude-haiku|anthropic\.claude-haiku"
+⎿
+2 lines of output
+Read .env.example
+Grep "gpt-oss-20b"
+⎿
+10 lines of output
+Based on my research, I found 13 occurrences of "gpt-oss-20b" across 9 files. Here's my plan to update them:
+Claude’s Plan
+Plan: Replace gpt-oss-20b with amazon.nova-micro-v1:0
+Files to Update (9 files, 13 occurrences):
+1. Code Files (Critical - Functional Changes)
+src/sear/api/endpoints/rag.py (lines 96, 104)
+Remove TODO comments about gpt-oss-20b
+Already correctly configured, just update comments
+src/sear/providers/bedrock.py (lines 369, 417)
+Update comments to clarify gpt-oss-20b is deprecated
+Note: These are in OpenAI format detection logic
+2. Tests (Will Break Without Update)
+tests/test_config.py (line 257)
+Update assertion: "gpt-oss-20b" → "amazon.nova-micro-v1:0"
+3. Infrastructure/Configuration
+setup_cloud_env.sh (line 21)
+Update default: gpt-oss-20b → amazon.nova-micro-v1:0
+terraform/variables.tf (line 112)
+Update default: "gpt-oss-20b" → "amazon.nova-micro-v1:0"
+terraform/terraform.tfvars.example (line 26)
+Update example: "gpt-oss-20b" → "amazon.nova-micro-v1:0"
+4. Documentation (5 occurrences across 3 files)
+tasks/api/api-003.md (line 39)
+tasks/api/api-001.md (line 268)
+tasks/backend/backend-003.md (lines 118, 195, 310)
+Update all mentions to amazon.nova-micro-v1:0
+Line 310 is an IAM policy ARN example
+Impact:
+Cost reduction: $1,300/month → $0.14/month (99.99% savings)
+No coding-specific model needed: All uses are general-purpose RAG
+Test suite: Will pass after test_config.py update
+Verification:
+Run pytest tests/test_config.py to confirm test passes
+Grep for any remaining "gpt-oss-20b" references
+Stayed in plan mode
+I understand - you want to completely remove all mentions of "gpt-oss-20b" to prevent context drift, not just replace them. Let me update my plan:
+Claude’s Plan
+Plan: Remove ALL mentions of gpt-oss-20b (Prevent Context Drift)
+Strategy: Complete Removal - No Legacy References
+1. Code Files - Remove gpt-oss-20b from comments
+src/sear/api/endpoints/rag.py
+Line 96-97: Remove entire comment about gpt-oss-20b placeholder
+Line 104: Remove TODO comment referencing gpt-oss-20b
+src/sear/providers/bedrock.py
+Line 369: Remove "gpt-oss-20b via Bedrock" - just say "OpenAI GPT models"
+Line 417: Remove "gpt-oss-20b, gpt-4, etc." - just say "OpenAI format"
+2. Tests - Update to Current Model
+tests/test_config.py (line 257)
+Replace entire comment: "Test default is amazon.nova-micro-v1:0"
+Update assertion: "amazon.nova-micro-v1:0"
+3. Shell Scripts - Update Default
+setup_cloud_env.sh (line 21)
+Change default to: amazon.nova-micro-v1:0
+4. Infrastructure - Update Defaults
+terraform/variables.tf (line 112)
+Change default to: "amazon.nova-micro-v1:0"
+terraform/terraform.tfvars.example (line 26)
+Change to: "amazon.nova-micro-v1:0"
+5. Documentation - Remove/Update ALL References
+tasks/api/api-003.md (line 39)
+Remove TODO comment entirely or update to current model
+tasks/api/api-001.md (line 268)
+Remove "gpt-oss-20b" - mention nova-micro or remove bullet
+tasks/backend/backend-003.md (3 occurrences)
+Line 118: amazon.nova-micro-v1:0
+Line 195: Remove or update to mention nova-micro
+Line 310: Update IAM ARN to amazon.nova-micro-v1:0
+Result:
+✅ Zero mentions of "gpt-oss-20b" in codebase ✅ All references use current production model ✅ Prevents AI context drift from deprecated model ✅ Tests updated to match current configuration
+Post-Update Verification:
+grep -r "gpt-oss-20b" . --exclude-dir=.git
+# Should return: no matches
